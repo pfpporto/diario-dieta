@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diário Mounjaro · Marta</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+  :root {
+    --blue: #5A8FA8; --blue-pale: #EAF3F8;
+    --sage: #7A9E7E; --sage-pale: #EEF5EE; --sage-light: #B8D4BA;
+    --terracotta: #C4735A; --terracotta-pale: #F9EDE9;
+    --cream: #FAF8F4; --ink: #1F2420; --muted: #6B7A6D;
+    --border: #D8E5D9; --white: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--cream); color: var(--ink); padding-bottom: 3rem; }
+
+  header { background: var(--blue); padding: 2rem 1.5rem 1.6rem; text-align: center; position: relative; overflow: hidden; }
+  header::before { content:''; position:absolute; top:-40px; right:-40px; width:160px; height:160px; background:rgba(255,255,255,0.08); border-radius:50%; }
+  header h1 { font-family:'DM Serif Display',serif; font-size:1.8rem; color:white; position:relative; z-index:1; }
+  header p { color:rgba(255,255,255,0.85); font-size:0.78rem; margin-top:0.3rem; font-weight:300; letter-spacing:0.05em; text-transform:uppercase; position:relative; z-index:1; }
+
+  .date-bar { background:white; border-bottom:1px solid var(--border); padding:1rem 1.2rem; display:flex; align-items:center; justify-content:space-between; gap:0.8rem; }
+  .date-bar .date-label { font-size:0.72rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); font-weight:600; }
+  .date-bar .date-val { font-size:1rem; font-weight:600; color:var(--ink); }
+  .nav-btns { display:flex; gap:0.5rem; }
+  .nav-btn { background:var(--sage-pale); border:1px solid var(--border); border-radius:8px; padding:0.4rem 0.8rem; font-size:0.8rem; color:var(--sage); font-family:'DM Sans',sans-serif; font-weight:600; cursor:pointer; }
+  .nav-btn:active { background:var(--sage-light); }
+
+  .content { padding:1rem 1.2rem; display:flex; flex-direction:column; gap:0.9rem; }
+
+  .section-title { font-size:0.7rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--muted); font-weight:600; padding-top:0.2rem; }
+
+  /* CHIP GROUPS */
+  .chip-card { background:white; border-radius:14px; border:1px solid var(--border); overflow:hidden; box-shadow:0 1px 4px rgba(0,0,0,0.04); }
+  .chip-header { padding:0.7rem 1.1rem; display:flex; align-items:center; gap:0.5rem; border-bottom:1px solid var(--border); }
+  .chip-header .q-icon { font-size:1.1rem; }
+  .chip-header h3 { font-size:0.88rem; font-weight:600; color:var(--ink); }
+  .chip-body { padding:0.8rem 1rem; display:flex; flex-wrap:wrap; gap:0.5rem; }
+
+  .chip {
+    padding:0.45rem 0.9rem; border-radius:20px; font-size:0.8rem; font-weight:500;
+    border:1.5px solid var(--border); background:var(--cream); color:var(--muted);
+    cursor:pointer; transition:all 0.15s; -webkit-tap-highlight-color:transparent; user-select:none;
+  }
+  .chip.selected-green { background:var(--sage); border-color:var(--sage); color:white; }
+  .chip.selected-orange { background:var(--terracotta); border-color:var(--terracotta); color:white; }
+  .chip.selected-blue { background:var(--blue); border-color:var(--blue); color:white; }
+
+  /* WATER */
+  .water-card { background:white; border-radius:14px; border:1px solid var(--border); padding:1rem 1.1rem; }
+  .water-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:0.7rem; }
+  .water-top h3 { font-size:0.88rem; font-weight:600; color:var(--ink); display:flex; align-items:center; gap:0.4rem; }
+  .water-count { font-size:0.82rem; color:var(--blue); font-weight:600; }
+  .water-dots { display:flex; gap:0.4rem; flex-wrap:wrap; }
+  .wdot {
+    width:34px; height:34px; border-radius:50%;
+    border:2px solid var(--blue); background:white;
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.75rem; cursor:pointer; transition:all 0.15s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .wdot.filled { background:var(--blue); color:white; }
+  .wdot.filled::after { content:'💧'; font-size:0.85rem; }
+
+  /* NOTA */
+  .nota-card { background:white; border-radius:14px; border:1px solid var(--border); overflow:hidden; }
+  .nota-header { padding:0.7rem 1.1rem; border-bottom:1px solid var(--border); display:flex; gap:0.5rem; align-items:center; }
+  .nota-header h3 { font-size:0.88rem; font-weight:600; color:var(--ink); }
+  .nota-body { padding:0.8rem 1rem; }
+  .nota-body textarea {
+    width:100%; border:none; outline:none; background:transparent;
+    font-family:'DM Sans',sans-serif; font-size:0.83rem; color:var(--ink);
+    resize:none; min-height:70px; line-height:1.6;
+  }
+  .nota-body textarea::placeholder { color:var(--muted); }
+
+  /* SAVE */
+  .save-btn {
+    background:var(--sage); color:white; border:none; border-radius:12px;
+    padding:0.9rem 1.5rem; font-family:'DM Sans',sans-serif; font-size:0.9rem;
+    font-weight:600; width:100%; cursor:pointer; letter-spacing:0.02em;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .save-btn:active { background:#6a8e6e; }
+
+  /* HISTÓRICO */
+  .hist-card { background:white; border-radius:14px; border:1px solid var(--border); overflow:hidden; }
+  .hist-header { background:var(--ink); padding:0.7rem 1.1rem; display:flex; align-items:center; justify-content:space-between; }
+  .hist-header h3 { font-size:0.88rem; font-weight:600; color:white; }
+  .hist-header span { font-size:0.72rem; color:rgba(255,255,255,0.6); }
+  .hist-empty { padding:1.2rem; text-align:center; font-size:0.8rem; color:var(--muted); }
+  .hist-item { padding:0.8rem 1.1rem; border-bottom:1px solid var(--sage-pale); }
+  .hist-item:last-child { border-bottom:none; }
+  .hist-date { font-size:0.72rem; font-weight:600; color:var(--blue); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.4rem; }
+  .hist-tags { display:flex; flex-wrap:wrap; gap:0.3rem; margin-bottom:0.3rem; }
+  .hist-tag { font-size:0.68rem; padding:0.2rem 0.5rem; border-radius:10px; background:var(--sage-pale); color:var(--sage); font-weight:500; }
+  .hist-tag.orange { background:var(--terracotta-pale); color:var(--terracotta); }
+  .hist-tag.blue { background:var(--blue-pale); color:var(--blue); }
+  .hist-nota { font-size:0.75rem; color:var(--muted); font-style:italic; margin-top:0.2rem; }
+
+  .toast {
+    position:fixed; bottom:1.5rem; left:50%; transform:translateX(-50%);
+    background:var(--sage); color:white; padding:0.6rem 1.2rem;
+    border-radius:20px; font-size:0.82rem; font-weight:600;
+    opacity:0; transition:opacity 0.3s; pointer-events:none; white-space:nowrap;
+    z-index:100;
+  }
+  .toast.show { opacity:1; }
+
+  .alerta-box { background:var(--terracotta-pale); border:1px solid var(--terracotta); border-radius:12px; padding:0.9rem 1.1rem; font-size:0.8rem; color:var(--ink); line-height:1.5; }
+  .alerta-box strong { color:var(--terracotta); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Diário Mounjaro · Marta</h1>
+  <p>Registo diário · até 20 agosto</p>
+</header>
+
+<div class="date-bar">
+  <div>
+    <div class="date-label">A registar</div>
+    <div class="date-val" id="date-display"></div>
+  </div>
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="changeDay(-1)">← Ontem</button>
+    <button class="nav-btn" onclick="changeDay(1)">Hoje →</button>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- NÁUSEA -->
+  <div class="section-title">Como te sentiste</div>
+
+  <div class="chip-card">
+    <div class="chip-header"><span class="q-icon">🤢</span><h3>Náusea hoje</h3></div>
+    <div class="chip-body" id="nausea">
+      <div class="chip" data-group="nausea" data-val="Nenhuma" onclick="selectChip(this,'green')">Nenhuma 😊</div>
+      <div class="chip" data-group="nausea" data-val="Ligeira" onclick="selectChip(this,'orange')">Ligeira 😐</div>
+      <div class="chip" data-group="nausea" data-val="Forte manhã" onclick="selectChip(this,'orange')">Forte de manhã 🌅</div>
+      <div class="chip" data-group="nausea" data-val="Forte dia todo" onclick="selectChip(this,'orange')">Forte o dia todo 😣</div>
+      <div class="chip" data-group="nausea" data-val="Vómitos" onclick="selectChip(this,'orange')">Vómitos 🚨</div>
+    </div>
+  </div>
+
+  <!-- ENERGIA -->
+  <div class="chip-card">
+    <div class="chip-header"><span class="q-icon">⚡</span><h3>Energia e cansaço</h3></div>
+    <div class="chip-body" id="energia">
+      <div class="chip" data-group="energia" data-val="Boa energia" onclick="selectChip(this,'green')">Boa energia 💪</div>
+      <div class="chip" data-group="energia" data-val="Razoável" onclick="selectChip(this,'blue')">Razoável 😐</div>
+      <div class="chip" data-group="energia" data-val="Cansada" onclick="selectChip(this,'orange')">Cansada 😴</div>
+      <div class="chip" data-group="energia" data-val="Muito prostrada" onclick="selectChip(this,'orange')">Muito prostrada 🚨</div>
+    </div>
+  </div>
+
+  <!-- TREINO -->
+  <div class="chip-card">
+    <div class="chip-header"><span class="q-icon">🏋️</span><h3>Treino</h3></div>
+    <div class="chip-body" id="treino">
+      <div class="chip" data-group="treino" data-val="Treinei bem" onclick="selectChip(this,'green')">Treinei bem ✅</div>
+      <div class="chip" data-group="treino" data-val="Treinei com dificuldade" onclick="selectChip(this,'blue')">Com dificuldade 😅</div>
+      <div class="chip" data-group="treino" data-val="Não treinei" onclick="selectChip(this,'orange')">Não treinei</div>
+      <div class="chip" data-group="treino" data-val="Dia de descanso" onclick="selectChip(this,'blue')">Dia de descanso 🛋️</div>
+    </div>
+  </div>
+
+  <!-- APETITE -->
+  <div class="chip-card">
+    <div class="chip-header"><span class="q-icon">🍽️</span><h3>Apetite e alimentação</h3></div>
+    <div class="chip-body" id="apetite">
+      <div class="chip" data-group="apetite" data-val="Comi bem" onclick="selectChip(this,'green')">Comi bem 😊</div>
+      <div class="chip" data-group="apetite" data-val="Comi pouco" onclick="selectChip(this,'blue')">Comi pouco</div>
+      <div class="chip" data-group="apetite" data-val="Só consegui líquidos" onclick="selectChip(this,'orange')">Só líquidos</div>
+      <div class="chip" data-group="apetite" data-val="Fome à noite" onclick="selectChip(this,'blue')">Fome à noite 🌙</div>
+      <div class="chip" data-group="apetite" data-val="Fome após treino" onclick="selectChip(this,'green')">Fome após treino 💪</div>
+    </div>
+  </div>
+
+  <!-- SONO -->
+  <div class="chip-card">
+    <div class="chip-header"><span class="q-icon">😴</span><h3>Sono</h3></div>
+    <div class="chip-body" id="sono">
+      <div class="chip" data-group="sono" data-val="Dormi bem" onclick="selectChip(this,'green')">Dormi bem 🌙</div>
+      <div class="chip" data-group="sono" data-val="Dormi mal" onclick="selectChip(this,'orange')">Dormi mal 😕</div>
+      <div class="chip" data-group="sono" data-val="Acordei muito cansada" onclick="selectChip(this,'orange')">Acordei cansada 😣</div>
+      <div class="chip" data-group="sono" data-val="Muita sonolência de dia" onclick="selectChip(this,'orange')">Muito sono de dia</div>
+    </div>
+  </div>
+
+  <!-- ÁGUA -->
+  <div class="water-card">
+    <div class="water-top">
+      <h3>💧 Água bebida</h3>
+      <span class="water-count" id="water-count">0 / 10 copos</span>
+    </div>
+    <div class="water-dots" id="water-dots"></div>
+  </div>
+
+  <!-- NOTA -->
+  <div class="nota-card">
+    <div class="nota-header"><span>📝</span><h3>Nota do dia (opcional)</h3></div>
+    <div class="nota-body">
+      <textarea id="nota-text" placeholder="Ex: comi ovo após o treino, senti-me melhor à tarde, dor nas articulações..."></textarea>
+    </div>
+  </div>
+
+  <div class="alerta-box">
+    <strong>🚨 Contacta a médica antes de 20/08 se:</strong> vómitos repetidos, tontura intensa, não consegues beber água, ou dor no abdómen.
+  </div>
+
+  <button class="save-btn" onclick="saveDay()">💾 Guardar este dia</button>
+
+  <!-- HISTÓRICO -->
+  <div class="section-title">Histórico</div>
+  <div class="hist-card">
+    <div class="hist-header">
+      <h3>Registos guardados</h3>
+      <span id="hist-count">0 dias</span>
+    </div>
+    <div id="hist-body"><div class="hist-empty">Ainda sem registos. Guarda o primeiro dia! 💙</div></div>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">✓ Dia guardado!</div>
+
+<script>
+  const DAYS_PT = ['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const MONTHS_PT = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+  let currentOffset = 0;
+  let diary = JSON.parse(localStorage.getItem('mounjaro_diary') || '{}');
+  let waterCount = 0;
+
+  function getDateKey(offset) {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return d.toISOString().split('T')[0];
+  }
+
+  function formatDateDisplay(key) {
+    const d = new Date(key + 'T12:00:00');
+    return DAYS_PT[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS_PT[d.getMonth()];
+  }
+
+  function updateDateDisplay() {
+    const key = getDateKey(currentOffset);
+    document.getElementById('date-display').textContent = formatDateDisplay(key);
+  }
+
+  function changeDay(dir) {
+    saveCurrentState();
+    currentOffset += dir;
+    if (currentOffset > 0) currentOffset = 0;
+    loadDay();
+  }
+
+  function selectChip(el, color) {
+    const group = el.dataset.group;
+    document.querySelectorAll(`[data-group="${group}"]`).forEach(c => {
+      c.classList.remove('selected-green','selected-orange','selected-blue');
+    });
+    el.classList.add('selected-' + color);
+  }
+
+  // Water dots
+  function buildWaterDots() {
+    const container = document.getElementById('water-dots');
+    container.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+      const d = document.createElement('div');
+      d.className = 'wdot' + (i < waterCount ? ' filled' : '');
+      d.onclick = () => toggleWater(i);
+      container.appendChild(d);
+    }
+    document.getElementById('water-count').textContent = waterCount + ' / 10 copos';
+  }
+
+  function toggleWater(idx) {
+    waterCount = (idx < waterCount) ? idx : idx + 1;
+    buildWaterDots();
+  }
+
+  function getSelectedChips() {
+    const result = {};
+    ['nausea','energia','treino','apetite','sono'].forEach(group => {
+      const sel = document.querySelector(`[data-group="${group}"].selected-green, [data-group="${group}"].selected-orange, [data-group="${group}"].selected-blue`);
+      result[group] = sel ? sel.dataset.val : null;
+    });
+    return result;
+  }
+
+  function saveCurrentState() {
+    const key = getDateKey(currentOffset);
+    const chips = getSelectedChips();
+    const nota = document.getElementById('nota-text').value.trim();
+    if (Object.values(chips).some(v => v) || waterCount > 0 || nota) {
+      diary[key] = { chips, water: waterCount, nota };
+      localStorage.setItem('mounjaro_diary', JSON.stringify(diary));
+    }
+  }
+
+  function saveDay() {
+    saveCurrentState();
+    showToast();
+    renderHistory();
+  }
+
+  function loadDay() {
+    updateDateDisplay();
+    const key = getDateKey(currentOffset);
+    const entry = diary[key] || {};
+
+    // Clear chips
+    document.querySelectorAll('.chip').forEach(c => {
+      c.classList.remove('selected-green','selected-orange','selected-blue');
+    });
+
+    // Restore chips
+    if (entry.chips) {
+      Object.entries(entry.chips).forEach(([group, val]) => {
+        if (val) {
+          const el = document.querySelector(`[data-group="${group}"][data-val="${val}"]`);
+          if (el) {
+            const cls = el.getAttribute('onclick').includes('green') ? 'selected-green' :
+                        el.getAttribute('onclick').includes('orange') ? 'selected-orange' : 'selected-blue';
+            el.classList.add(cls);
+          }
+        }
+      });
+    }
+
+    waterCount = entry.water || 0;
+    buildWaterDots();
+    document.getElementById('nota-text').value = entry.nota || '';
+  }
+
+  function renderHistory() {
+    const keys = Object.keys(diary).sort().reverse();
+    document.getElementById('hist-count').textContent = keys.length + (keys.length === 1 ? ' dia' : ' dias');
+    const body = document.getElementById('hist-body');
+    if (!keys.length) {
+      body.innerHTML = '<div class="hist-empty">Ainda sem registos. Guarda o primeiro dia! 💙</div>';
+      return;
+    }
+    body.innerHTML = keys.map(k => {
+      const e = diary[k];
+      const tags = Object.values(e.chips || {}).filter(Boolean).map(v => {
+        const isAlert = v.includes('🚨') || v.includes('Vómito') || v.includes('prostrada');
+        const isGood = v.includes('bem') || v.includes('Nenhuma') || v.includes('Boa') || v.includes('💪');
+        const cls = isAlert ? 'orange' : isGood ? '' : 'blue';
+        return `<span class="hist-tag ${cls}">${v}</span>`;
+      }).join('');
+      const water = e.water ? `<span class="hist-tag blue">💧 ${e.water}/10</span>` : '';
+      const nota = e.nota ? `<div class="hist-nota">"${e.nota}"</div>` : '';
+      return `<div class="hist-item"><div class="hist-date">${formatDateDisplay(k)}</div><div class="hist-tags">${tags}${water}</div>${nota}</div>`;
+    }).join('');
+  }
+
+  function showToast() {
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2000);
+  }
+
+  // Init
+  updateDateDisplay();
+  loadDay();
+  renderHistory();
+</script>
+</body>
+</html>
